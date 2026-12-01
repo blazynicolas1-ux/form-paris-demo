@@ -224,6 +224,15 @@ body.short #v-home .entries{margin-top:14px}
 .btn.ghost .ar{opacity:.4}
 .btn:disabled{opacity:.34;cursor:default}
 .btn.sm{padding:13px 16px;font-size:10px}
+/* LA TROISIEME PORTE N'EST PAS UN BOUTON, C'EST UN LIEN. Trois boutons
+   pleins ou fantomes se seraient disputes la meme importance : la
+   hierarchie serait morte. */
+.btn.quiet{background:none;border:0;color:var(--ink);opacity:.64;padding:12px 18px}
+.btn.quiet .ar{opacity:.5}
+body.dark .btn.quiet{color:var(--paper)}
+/* Tant que la page Deliveroo n'existe pas, le libelle le dit et le bouton
+   ne part nulle part. Un lien mort coute plus cher qu'une absence. */
+.btn.soon .ar{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
 
 /* ---------- blocs de choix ---------- */
 .step{padding:34px 0 10px}
@@ -715,14 +724,19 @@ body.short .flow .chip,body.short #sportList .chip{padding:8px 12px}
            d'une phrase francaise, ce qui est exactement le bon dosage.
            Elles n'ont pas de sous-titre : deux verbes a l'imperatif n'ont
            rien a expliquer, et la ligne qui les glosait ne faisait que
-           repeter le bouton. L'ordre, lui, n'est pas neutre — on decouvre
-           son RATIO avant de commander, c'est le sens du systeme. -->
+           repeter le bouton. L'ORDRE A CHANGE : manger passe devant se
+           profiler. Un client qui arrive veut commander ; le profil FORM
+           est ce qui rend la commande plus juste, pas un peage avant
+           elle. D'ou trois portes, par ordre d'intention. -->
       <div class="entries">
-        <button class="btn" id="e-ratio">
-          <span data-t="home.ratio"></span><span class="ar">&#8594;</span>
-        </button>
-        <button class="btn ghost" id="e-order">
+        <button class="btn" id="e-order">
           <span data-t="home.order"></span><span class="ar">&#8594;</span>
+        </button>
+        <button class="btn ghost" id="e-deliver">
+          <span data-t="home.deliver"></span><span class="ar" data-t="home.soon"></span>
+        </button>
+        <button class="btn quiet" id="e-ratio">
+          <span data-t="home.ratio"></span><span class="ar">&#8594;</span>
         </button>
       </div>
     </section>
@@ -948,7 +962,8 @@ fr:{
  'home.eyebrow':'Paris 9e · 8h — 18h','home.h1':'Eat what you need.\nPay what you eat.',
  /* les capitales viennent du CSS (.btn), pas du texte : on ecrit en casse
     naturelle comme partout ailleurs dans ce dictionnaire. */
- 'home.ratio':'D\u00e9couvre ta FORM','home.order':'Menu',
+ 'home.order':'Manger sur place','home.deliver':'Se faire livrer',
+ 'home.soon':'Bient\u00f4t disponible','home.ratio':'Cr\u00e9er mon profil FORM',
  'stage.caption':'FORM · Paris 9e · Prototype interactif',
  'goal.step':'\u00c9tape 3 sur 4','goal.h':'Votre objectif','goal.sport':'Votre discipline',
  'body.step':'\u00c9tape 1 sur 4','body.h':'Vous','body.sex':'Sexe','body.f':'Femme','body.m':'Homme',
@@ -1012,7 +1027,8 @@ fr:{
 },
 en:{
  'home.eyebrow':'Paris 9e · 8am — 6pm','home.h1':'Eat what you need.\nPay what you eat.',
- 'home.ratio':'Discover your FORM','home.order':'Order food',
+ 'home.order':'Eat in','home.deliver':'Get it delivered',
+ 'home.soon':'Coming soon','home.ratio':'Create my FORM profile',
  'stage.caption':'FORM · Paris 9e · Interactive prototype',
  'goal.step':'Step 3 of 4','goal.h':'Your goal','goal.sport':'Your discipline',
  'body.step':'Step 1 of 4','body.h':'You','body.sex':'Sex','body.f':'Female','body.m':'Male',
@@ -3553,7 +3569,23 @@ function sendOrder(){
 /* ---------------------------------------------------------------------
    17. AMORCAGE
    ------------------------------------------------------------------ */
+/* L'ADRESSE DE LA PAGE FORM SUR DELIVEROO. Vide tant qu'elle n'existe
+   pas : le restaurant ouvre en avril 2027. Renseignez-la ici le jour ou
+   la fiche est en ligne, et le bouton s'active tout seul. */
+const DELIVEROO_URL = '';
+
 document.getElementById('e-order').onclick = ()=>show('v-menu');
+
+const eDeliver = document.getElementById('e-deliver');
+if(DELIVEROO_URL){
+  const ar = eDeliver.querySelector('.ar');
+  ar.removeAttribute('data-t');          /* sinon la traduction le reecrit */
+  ar.textContent = '\u2197';
+  eDeliver.onclick = ()=>window.open(DELIVEROO_URL, '_blank', 'noopener');
+}else{
+  eDeliver.classList.add('soon');
+  eDeliver.disabled = true;
+}
 document.getElementById('e-ratio').onclick = ()=>show(FLOW[0]);
 
 /* enchainement du tunnel de profilage : la barre basse sert de "suivant" */
