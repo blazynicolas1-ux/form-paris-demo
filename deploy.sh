@@ -1,13 +1,17 @@
 #!/bin/sh
 # Publie la derniere version de l'application.
 #
-# LE FICHIER DE TRAVAIL N'EST PAS DANS CE DOSSIER. Il vit dans « FORM Paris »,
-# a cote du modele financier. Ce dossier-ci ne contient que ce qui est publie :
-# c'est la garantie qu'un « git add » distrait ne met pas le plan d'affaires en
-# ligne. Le script recopie l'application, puis pousse.
+# CE SCRIPT A ETE REPARE LE 15 OCTOBRE. Il copiait « ../FORM Paris/FORM_APP.html »,
+# un chemin qui supposait que ce dossier etait a COTE de « FORM Paris ». Le dossier
+# a ete deplace DEDANS : la copie echouait donc, et « deploy.sh » publiait
+# silencieusement l'ancien index.html — ou rien du tout.
+#
+# Le fichier de travail est desormais FORM_APP.html, dans ce dossier. Le garde-fou
+# d'origine (ne jamais publier le plan d'affaires) tient toujours, mais il repose
+# maintenant sur le .gitignore, qui exclut xlsx, pdf, docx, key et numbers.
 set -e
 cd "$(dirname "$0")"
-cp "../FORM Paris/FORM_APP.html" index.html
+cp FORM_APP.html index.html
 git add index.html photos
 git commit -m "${1:-Mise a jour du prototype}" || { echo "Rien de nouveau a publier."; exit 0; }
 git push
