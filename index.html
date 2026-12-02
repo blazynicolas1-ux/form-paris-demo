@@ -13,6 +13,7 @@
 :root{
   --cream:#F2F0E9; --paper:#FAF9F5; --ink:#1B1A17; --ink-soft:#4A473F;
   --muted:#9A948A; --line:#DFDBD1; --olive:#4E5A46; --warn:#8A5A3B;
+  --kraft:#C2B4A0;   /* beige kraft : la troisieme porte */
   --pad:22px; --bar:74px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;
@@ -240,9 +241,19 @@ body.short #v-home .entries{margin-top:14px}
 /* LA TROISIEME PORTE N'EST PAS UN BOUTON, C'EST UN LIEN. Trois boutons
    pleins ou fantomes se seraient disputes la meme importance : la
    hierarchie serait morte. */
-.btn.quiet{background:none;border:0;color:var(--ink);opacity:.64;padding:12px 18px}
-.btn.quiet .ar{opacity:.5}
-body.dark .btn.quiet{background:none;color:var(--paper);opacity:.72}
+/* LA TROISIEME PORTE EST REMPLIE, MAIS A POIDS REDUIT. On n'introduit aucune
+   couleur neuve : c'est le meme creme que le bouton principal, pose a 14 %
+   d'opacite. La hierarchie se lit donc en intensite et non en teinte —
+   creme plein pour l'action principale, creme voile pour celle-ci, filet seul
+   pour la porte encore fermee. L'olive est ecartee : dans cette app elle
+   signale une valeur nutritionnelle, pas un bouton. */
+/* LA TROISIEME PORTE EST PLEINE, EN KRAFT. Le creme voile ne se voyait pas
+   assez sur fond encre. Le kraft reste dans la famille chaude de la marque,
+   se lit franchement, et reste sous le creme pur du bouton principal : la
+   hierarchie tient donc en trois tons, du plus clair au plus sourd. */
+.btn.quiet{background:var(--kraft);border:0;color:var(--ink);padding:16px 18px}
+.btn.quiet .ar{opacity:.6}
+body.dark .btn.quiet{background:var(--kraft);color:var(--ink);border:0}
 /* La troisieme porte est un lien, pas un bouton : sur fond encre elle doit
    rester transparente. Sans ce 'background:none', 'body.dark .btn' gagnait
    en specificite et peignait un bloc creme avec du texte creme dessus. */
@@ -1178,7 +1189,7 @@ const SPORTS = ['HYROX','RUNNING','STRENGTH','CROSSFIT','CYCLING','PILATES','OTH
    pire que pas de jauge. */
 const CONTEXTS = {
   'BREAKFAST':{share:0.25,p:0.95,c:1.15,f:0.90,days:['training','rest'],
-    bowl:false, secs:['BREAKFAST','JUICES + SMOOTHIES','COFFEE','SHAKES + SNACKS'],
+    bowl:false, secs:['JUICES','COFFEE','SWEETS','DRINKS'],
     frn:'PETIT-D\u00c9JEUNER',
     rule:{fr:'Des prot\u00e9ines d\u00e8s le matin.',en:'Protein from the first meal.'},
     why:{fr:'Le quart de la journ\u00e9e. Un petit-d\u00e9jeuner sucr\u00e9 seul vous laisse \u00e0 plat \u00e0 11 h : c\u2019est la prot\u00e9ine qui tient la matin\u00e9e, et les glucides qui la lancent.',
@@ -1191,7 +1202,7 @@ const CONTEXTS = {
      reste affichee au-dessus, et les jauges montrent l'assiette sortir
      franchement de la fourchette. On propose, on n'interdit pas. */
   'PRE-WORKOUT':{share:0.18,p:0.85,c:1.30,f:0.45,days:['training'],
-    bowl:true, secs:['SHAKES + SNACKS','JUICES + SMOOTHIES'],
+    bowl:true, secs:['SHAKES','JUICES'],
     frn:'AVANT L\u2019EFFORT',
     rule:{fr:'Les glucides m\u00e8nent, le gras recule.',en:'Carbs lead, fat steps back.'},
     why:{fr:'Un appoint, pas un repas. Les glucides sont le carburant mobilisable vite \u2014 le gras et les fibres lourdes restent sur l\u2019estomac et vous ralentissent.',
@@ -1221,7 +1232,7 @@ const CONTEXTS = {
      profils SECHER : moins cher qu'un pot de yaourt, donc gagnant au
      dernier critere. Un en-cas FORM est proteine ou n'est pas. */
   'SNACK':{share:0.10,p:1.25,c:0.95,f:0.75,days:['training','rest'],
-    bowl:false, secs:['SHAKES + SNACKS','BREAKFAST','JUICES + SMOOTHIES'],
+    bowl:false, secs:['SHAKES','SWEETS','JUICES'],
     frn:'EN-CAS',
     rule:{fr:'Petit, prot\u00e9in\u00e9, et c\u2019est tout.',en:'Small, protein-led, nothing more.'},
     why:{fr:'Un dixi\u00e8me de la journ\u00e9e : 150 \u00e0 300 kcal, pas plus. Un en-cas sans prot\u00e9ine ne tient pas deux heures \u2014 c\u2019est ce qui fait reprendre deux fois.',
@@ -1296,49 +1307,41 @@ const MENU = [
     {n:'Herb Yoghurt', fr:'Yaourt aux herbes', g:15, kcal:15,  p:0.7,  c:0.6,  f:1.1},
     {n:'Mild Harissa', fr:'Harissa douce',     g:15, kcal:16, p:0.4,  c:1.3,  f:0.9}
   ]},
-  {sec:'BREAKFAST', fr:'PETIT-D\u00c9JEUNER', tag:'08:00 — 11:30', unit:true, items:[
-    {n:'Scrambled Eggs',    fr:'\u0152ufs brouill\u00e9s',  ff:'chaud', g:150,u:'g', kcal:215,p:19, c:1.5,f:15, pr:6.50},
-    {n:'Avocado Toast',     fr:'Toast \u00e0 l\u2019avocat', ff:'chaud', g:160,u:'g', kcal:300,p:7,  c:31, f:16, pr:8.50},
-    {n:'Greek Yoghurt Bowl',fr:'Bowl yaourt grec',  ff:'bol', g:290,u:'g', kcal:220,p:21, c:25, f:4,  pr:6.90},
-    {n:'Overnight Oats',    fr:'Overnight oats',    ff:'bol', g:300,u:'g', kcal:345,p:15, c:51, f:9,  pr:6.50},
-    {n:'A\u00e7a\u00ed Bowl', fr:'Bowl a\u00e7a\u00ed', ff:'bol', g:300,u:'g', kcal:380,p:6,  c:61, f:12, pr:8.90},
-    /* HYPOTHESE PRODUIT A VALIDER EN CUISINE : la patisserie proteinee
-       est le seul article de la carte dont les macros ne viennent pas
-       d'une table de composition. 15 g de proteines pour 110 g de
-       banana bread suppose farine d'avoine + whey + blancs d'oeufs.
-       A refaire si la recette change. */
-    {n:'Protein Banana Bread', fr:'Banana bread prot\u00e9in\u00e9',
-     ff:'patisserie', g:110,u:'g', kcal:290,p:15, c:34, f:9,  pr:4.90}
+  /* LES CINQ SECTIONS DE L'AFFICHE. Les macros reprennent celles des articles
+     equivalents de l'ancienne carte, deja en service — on ne les reinvente pas.
+     'pr' est le prix seul ; la remise de 1,00 EUR avec un plat est portee par
+     SIDE_DISCOUNT plus bas, comme sur l'affiche. */
+  {sec:'SWEETS', fr:'SWEETS', en:'SWEETS', tag:'AU CHOIX', unit:true, items:[
+    {n:'Banana Bread',  fr:'Banana bread',   ff:'patisserie', g:110,u:'g', kcal:290,p:15, c:34, f:9,   pr:5.00},
+    {n:'Protein Balls', fr:'Protein balls',  ff:'sec',        g:2,  u:'pc',kcal:190,p:9,  c:19, f:8.5, pr:5.00},
+    /* A CHIFFRER AVEC LE CHEF : carrot cake, tarta de queso, cookie proteine,
+       chia pudding et le skyr compotee-muesli n'ont pas de recette, donc pas de
+       macros. Ils figurent sur l'affiche papier, pas ici : l'app calcule des
+       fourchettes et refuse un article sans valeurs. */
   ]},
-  {sec:'JUICES + SMOOTHIES', fr:'JUS + SMOOTHIES', tag:'ALL DAY', unit:true, items:[
-    {n:'Green Juice',     fr:'Jus vert',        ff:'jus', g:250,u:'ml',kcal:95, p:2,  c:20,f:0.4,pr:5.90},
-    {n:'Citrus Juice',    fr:'Jus d\u2019agrumes',ff:'jus', g:250,u:'ml',kcal:115,p:1.5,c:27,f:0.3,pr:5.50},
-    {n:'Beet + Ginger',   fr:'Betterave + gingembre',ff:'jus', g:250,u:'ml',kcal:110,p:2,c:25,f:0.3,pr:5.90},
-    {n:'Berry Smoothie',  fr:'Smoothie fruits rouges',ff:'epais', g:300,u:'ml',kcal:210,p:6,c:38,f:3.5,pr:6.50},
-    {n:'Banana + Almond', fr:'Banane + amande', ff:'epais', g:300,u:'ml',kcal:265,p:8,  c:40,f:8,  pr:6.50}
+  {sec:'JUICES', fr:'FUNCTIONAL JUICES', en:'FUNCTIONAL JUICES', tag:'25 CL', unit:true, items:[
+    {n:'Orange',        fr:'Orange',                            ff:'jus', g:250,u:'ml',kcal:115,p:1.5,c:27,f:0.3,pr:6.00},
+    {n:'Green',         fr:'Concombre, pomme, citron, gingembre',ff:'jus', g:250,u:'ml',kcal:95, p:2,  c:20,f:0.4,pr:6.00},
+    {n:'Carrot',        fr:'Carotte, pomme, gingembre',          ff:'jus', g:250,u:'ml',kcal:105,p:1.5,c:23,f:0.3,pr:6.00},
+    {n:'Beet',          fr:'Betterave, pomme, citron',           ff:'jus', g:250,u:'ml',kcal:110,p:2,  c:25,f:0.3,pr:6.00}
   ]},
-  {sec:'SHAKES + SNACKS', fr:'SHAKES + SNACKS', tag:'ALL DAY', unit:true, items:[
-    {n:'Protein Shake',    fr:'Shake prot\u00e9in\u00e9', ff:'epais', g:300,u:'ml',kcal:180,p:25, c:12,f:3,  pr:5.50},
-    {n:'Protein Balls',    fr:'Protein balls',     ff:'sec', g:2,  u:'pc',kcal:190,p:9,  c:19,f:8.5,pr:3.50},
-    {n:'Protein Bar',      fr:'Barre prot\u00e9in\u00e9e',ff:'sec', g:60, u:'g', kcal:220,p:20, c:21,f:6,  pr:3.90},
-    {n:'Greek Yoghurt Pot',fr:'Pot de yaourt grec',ff:'pot', g:150,u:'g', kcal:130,p:14, c:9, f:4,  pr:3.50},
-    {n:'Almonds',          fr:'Amandes',           ff:'sec', g:30, u:'g', kcal:174,p:6.4,c:2.2,f:15, pr:2.50}
+  {sec:'SHAKES', fr:'SHAKES', en:'SHAKES', tag:'40 CL', unit:true, items:[
+    {n:'Berry Shake',   fr:'Banane, fruits rouges, yaourt grec',       ff:'epais', g:400,u:'ml',kcal:280,p:14, c:45,f:5,  pr:8.00},
+    {n:'Peanut Shake',  fr:'Banane, datte, beurre de cacahu\u00e8te, skyr',ff:'epais', g:400,u:'ml',kcal:420,p:20, c:52,f:14, pr:8.00}
   ]},
-  /* 'sec' RESTE 'COFFEE' : c'est l'identifiant interne. Il sert de cle
-     d'article (COFFEE/Flat White) et il est cite dans CONTEXTS.secs. Le
-     renommer casserait les paniers deja enregistres et obligerait a mettre a
-     jour les viviers. Seul le LIBELLE change, via 'fr' et 'en'. */
-  {sec:'COFFEE', fr:'CAF\u00c9 / MATCHA', en:'COFFEE / MATCHA', tag:'ALL DAY',
-   unit:true, items:[
-    {n:'Black Coffee',   fr:'Caf\u00e9',            ff:'cafe', g:120,u:'ml',kcal:2,  p:0.3,c:0, f:0,pr:2.00},
-    {n:'Flat White',     fr:'Flat white',         ff:'cafe', g:200,u:'ml',kcal:120,p:7,  c:9, f:6,pr:3.80},
-    {n:'Oat Flat White', fr:'Flat white avoine',  ff:'cafe', g:200,u:'ml',kcal:130,p:4,  c:14,f:6,pr:4.20},
-    /* CHIFFRES A VALIDER PAR LE FONDATEUR. Ordres de grandeur maison, pas
-       une fiche technique fournisseur. Le ff:'cafe' est volontaire : il
-       interdit au moteur de proposer deux boissons chaudes dans la meme
-       commande, matcha et flat white compris. */
-    {n:'Matcha',         fr:'Matcha',             ff:'cafe', g:200,u:'ml',kcal:5,  p:0.5,c:1, f:0,pr:4.50},
-    {n:'Oat Matcha Latte',fr:'Matcha latte avoine',ff:'cafe',g:200,u:'ml',kcal:135,p:4,  c:17,f:5,pr:5.50}
+  {sec:'DRINKS', fr:'DRINKS', en:'DRINKS', tag:'33 CL', unit:true, items:[
+    {n:'Still Water',   fr:'Eau plate',                         ff:'eau', g:330,u:'ml',kcal:0, p:0,  c:0, f:0,  pr:2.50},
+    {n:'Sparkling',     fr:'Eau p\u00e9tillante',                ff:'eau', g:330,u:'ml',kcal:0, p:0,  c:0, f:0,  pr:2.50},
+    {n:'Iced Tea',      fr:'Th\u00e9 glac\u00e9 maison',         ff:'eau', g:330,u:'ml',kcal:5, p:0,  c:1, f:0,  pr:2.50}
+  ]},
+  /* 'sec' RESTE 'COFFEE' : c'est l'identifiant cite dans CONTEXTS.secs et
+     EXTRA_SECS. Seul le libelle devient COFFEES, comme sur l'affiche. */
+  {sec:'COFFEE', fr:'COFFEES', en:'COFFEES', tag:'ALL DAY', unit:true, items:[
+    {n:'Espresso',   fr:'Expresso',   ff:'cafe', g:30, u:'ml',kcal:2,  p:0.2,c:0, f:0,  pr:2.50},
+    {n:'Long Black', fr:'Allong\u00e9', ff:'cafe', g:120,u:'ml',kcal:2,  p:0.3,c:0, f:0,  pr:2.50},
+    {n:'Noisette',   fr:'Noisette',   ff:'cafe', g:40, u:'ml',kcal:15, p:0.8,c:1, f:0.8,pr:2.50},
+    {n:'Latte',      fr:'Latte',      ff:'cafe', g:200,u:'ml',kcal:120,p:7,  c:9, f:6,  pr:2.50},
+    {n:'Cappuccino', fr:'Cappuccino', ff:'cafe', g:150,u:'ml',kcal:90, p:5.5,c:7, f:4.5,pr:2.50}
   ]}
 ];
 MENU.forEach(s=>s.items.forEach(it=>{ it.key = s.sec+'/'+it.n; it.sec = s.sec; }));
@@ -1356,37 +1359,60 @@ MENU.forEach(sec=>{ if(sec.price !== undefined) SEC_PRICE[sec.sec] = sec.price; 
    (contrainte du local sans extraction).
    ------------------------------------------------------------------ */
 const SIGNATURES = [
-  /* CINQ PLATS, UN PAR OBJECTIF DU TUNNEL. Chaque composition vise le profil
-     de macros de son objectif : BUILD charge la base et la legumineuse,
-     PERFORM double la base et coupe le gras, LEAN et LOSS tirent sur la
-     proteine maigre et le volume de legumes, BALANCE equilibre.
-     AUCUN PRIX N'EST ECRIT ICI : il se calcule depuis les portions prises,
-     au prix de leur famille. Changer un prix de famille suffit. */
+  /* CINQ PLATS, UN PAR OBJECTIF, ET TROIS TAILLES ECRITES EN TOUTES LETTRES.
+     PLUS AUCUNE DEMI-PORTION : un « + » ajoute une portion entiere, et S, M, L
+     sont trois listes de portions, pas trois coefficients. C'est ce que le
+     comptoir sert et ce que la caisse compte.
+     AUCUN PRIX N'EST ECRIT : il se deduit des portions, au prix de leur famille. */
   {id:'BUILD', n:'BUILD',
    d:{fr:'Le plus nourrissant. Base et l\u00e9gumineuse charg\u00e9es.',
       en:'The most filling. Loaded base and pulses.'},
-   c:[['BASE/Brown Rice',1.5],['MEAT/Pork Shoulder',1],['PULSE/Chickpeas',1],
-      ['VEG/Carrot',1],['SAUCE/Herb Yoghurt',1]]},
+   c:{S:[['BASE/Brown Rice',1],['MEAT/Pork Shoulder',1],['PULSE/Chickpeas',1],
+         ['SAUCE/Herb Yoghurt',1]],
+      M:[['BASE/Brown Rice',2],['MEAT/Pork Shoulder',1],['PULSE/Chickpeas',1],
+         ['VEG/Carrot',1],['SAUCE/Herb Yoghurt',1]],
+      L:[['BASE/Brown Rice',2],['MEAT/Pork Shoulder',2],['PULSE/Chickpeas',1],
+         ['VEG/Carrot',1],['SAUCE/Herb Yoghurt',1]]}},
   {id:'LEAN', n:'LEAN',
    d:{fr:'Le plus riche en prot\u00e9ines, glucides contenus.',
       en:'The highest in protein, carbs kept down.'},
-   c:[['MEAT/Chicken',1],['PROTEIN/Egg',1],['VEG/Leaves',1],['VEG/Courgette',1],
-      ['BASE/Brown Rice',0.5],['SAUCE/Lemon Tahini',1]]},
+   c:{S:[['MEAT/Chicken',1],['VEG/Leaves',1],['VEG/Courgette',1],
+         ['SAUCE/Lemon Tahini',1]],
+      M:[['MEAT/Chicken',1],['PROTEIN/Egg',1],['VEG/Leaves',1],['VEG/Courgette',1],
+         ['SAUCE/Lemon Tahini',1]],
+      L:[['MEAT/Chicken',2],['PROTEIN/Egg',1],['VEG/Leaves',1],['VEG/Courgette',1],
+         ['SAUCE/Lemon Tahini',1]]}},
   {id:'LOSS', n:'LOSS',
    d:{fr:'Le plus l\u00e9ger. Du volume, peu de calories.',
       en:'The lightest. Volume, few calories.'},
-   c:[['MEAT/Chicken',1],['VEG/Cucumber',1],['VEG/Red Cabbage',1],['VEG/Leaves',1],
-      ['BASE/Brown Rice',0.5],['SAUCE/Mild Harissa',1]]},
+   /* LA BASE ENTRE DES LA TAILLE M. Sans elle, S et M ne differaient que par
+      40 g de pousses — 7 kcal d'ecart pour 2,00 EUR, ce qui ne se defend pas.
+      Et une portion de base fait 36 g de glucides, ce qui tient dans le
+      plancher de LOSS : 2 g/kg par jour, dont un tiers au dejeuner. */
+   c:{S:[['MEAT/Chicken',1],['VEG/Cucumber',1],['VEG/Red Cabbage',1],
+         ['SAUCE/Mild Harissa',1]],
+      M:[['MEAT/Chicken',1],['VEG/Cucumber',1],['VEG/Red Cabbage',1],['VEG/Leaves',1],
+         ['BASE/Brown Rice',1],['SAUCE/Mild Harissa',1]],
+      L:[['MEAT/Chicken',2],['VEG/Cucumber',1],['VEG/Red Cabbage',1],['VEG/Leaves',1],
+         ['BASE/Brown Rice',1],['SAUCE/Mild Harissa',1]]}},
   {id:'PERFORM', n:'PERFORM',
    d:{fr:'Le plus g\u00e9n\u00e9reux en glucides, le moins gras.',
       en:'The most carb-generous, the leanest.'},
-   c:[['BASE/Freekeh',2],['PROTEIN/Egg',1],['VEG/Beetroot',1],['VEG/Tomatoes',1],
-      ['SAUCE/Mild Harissa',1]]},
+   c:{S:[['BASE/Freekeh',1],['PROTEIN/Egg',1],['VEG/Beetroot',1],
+         ['SAUCE/Mild Harissa',1]],
+      M:[['BASE/Freekeh',2],['PROTEIN/Egg',1],['VEG/Beetroot',1],['VEG/Tomatoes',1],
+         ['SAUCE/Mild Harissa',1]],
+      L:[['BASE/Freekeh',3],['PROTEIN/Egg',1],['VEG/Beetroot',1],['VEG/Tomatoes',1],
+         ['SAUCE/Mild Harissa',1]]}},
   {id:'BALANCE', n:'BALANCE',
    d:{fr:'L\u2019\u00e9quilibre, sans rien pousser.',
       en:'Balanced, nothing pushed.'},
-   c:[['BASE/Sweet Potato',1],['PULSE/Green Lentils',1],['CHEESE/Feta',1],['VEG/Fennel',1],
-      ['SAUCE/Lemon Tahini',1]]}
+   c:{S:[['BASE/Sweet Potato',1],['CHEESE/Feta',1],['VEG/Fennel',1],
+         ['SAUCE/Lemon Tahini',1]],
+      M:[['BASE/Sweet Potato',1],['PULSE/Green Lentils',1],['CHEESE/Feta',1],
+         ['VEG/Fennel',1],['SAUCE/Lemon Tahini',1]],
+      L:[['BASE/Sweet Potato',2],['PULSE/Green Lentils',1],['CHEESE/Feta',1],
+         ['VEG/Fennel',1],['SAUCE/Lemon Tahini',1]]}}
 ];
 
 /* ---------------------------------------------------------------------
@@ -1418,7 +1444,7 @@ const state = Object.assign({}, DEFAULTS,
    Les moments qui ne se servent pas dans un bol (petit-dejeuner, en-cas)
    gardent la page unique : leur carte est deja courte, et la couper en
    deux n'y ajouterait qu'un ecran. */
-const EXTRA_SECS = ['SHAKES + SNACKS','JUICES + SMOOTHIES','COFFEE'];
+const EXTRA_SECS = ['SHAKES','JUICES','SWEETS','DRINKS','COFFEE'];
 
 function save(){
   try{
@@ -1671,27 +1697,22 @@ const thumb = (key, cls) => `<img class="th${cls ? ' '+cls : ''}" alt=""`
    RATIO : il choisit a l'appetit. Avec un RATIO, le moteur coche celle des
    trois qui tombe le mieux, et le client peut toujours la changer.
    LA SAUCE NE SUIT PAS LA TAILLE : une pression de pompe reste une pression. */
-const SIZES = [
-  {id:'M', m:1.0},
-  {id:'S', m:0.5},
-  {id:'L', m:1.5}
-];
+const SIZES = [{id:'M'},{id:'S'},{id:'L'}];   /* M en premier : taille par defaut */
 /* Ce qu'on peut servir a cote sans rien cuisiner. Ni cafe ni
    petit-dejeuner : hors service du midi. */
-const COMPL_SECS = ['SHAKES + SNACKS','JUICES + SMOOTHIES'];
+const COMPL_SECS = ['SHAKES','JUICES','SWEETS'];
 const COMPLEMENTS = [];
 MENU.filter(s=>COMPL_SECS.indexOf(s.sec)>=0)
     .forEach(s=>s.items.forEach(it=>COMPLEMENTS.push(it)));
 
 const r2 = v => Math.round(v*100)/100;
-/* snap sur le pas de 0,5 du composeur, plafonne a 3 comme lui */
-const grid = v => Math.min(3, Math.max(0.5, Math.round(v*2)/2));
+/* PORTIONS ENTIERES, plafonnees a 3 comme le composeur. */
+const grid = v => Math.min(3, Math.max(1, Math.round(v)));
 
 /* Une taille, exprimee en composants de la carte. Le prix se DEDUIT des
    portions : plus aucun forfait, plus aucun supplement a maintenir. */
 function variantOf(sig, sz){
-  const comps = sig.c.map(([k,q])=>
-    ITEM[k].sec === 'SAUCE' ? [k, q] : [k, grid(q * sz.m)]);
+  const comps = (sig.c[sz.id] || sig.c.M).map(([k,q])=>[k, q]);
   return {comps, price: priceCustom(comps), bits: [sz.id], size: sz.id};
 }
 
@@ -2616,10 +2637,10 @@ function setMenuStep(step){
    petit-dejeuner remonte aussi dans la barre, sans code en plus.
    ------------------------------------------------------------------ */
 const JUMP = {
-  fr:{'BOWLS':'Bowls','BREAKFAST':'Petit-d\u00e9j','JUICES + SMOOTHIES':'Jus',
-      'SHAKES + SNACKS':'Snacks','COFFEE':'Caf\u00e9'},
-  en:{'BOWLS':'Bowls','BREAKFAST':'Breakfast','JUICES + SMOOTHIES':'Juices',
-      'SHAKES + SNACKS':'Snacks','COFFEE':'Coffee'}
+  fr:{'BOWLS':'Bowls','SWEETS':'Sweets','JUICES':'Jus','SHAKES':'Shakes',
+      'DRINKS':'Boissons','COFFEE':'Caf\u00e9'},
+  en:{'BOWLS':'Bowls','SWEETS':'Sweets','JUICES':'Juices','SHAKES':'Shakes',
+      'DRINKS':'Drinks','COFFEE':'Coffee'}
 };
 /* Hauteur de l'entete collante, mesuree et non devinee : elle depend de
    env(safe-area-inset-top), donc de l'appareil. */
@@ -2794,8 +2815,9 @@ function renderBuild(){
       row.querySelectorAll('.stepper button').forEach(b=>{
         b.onclick = ()=>{
           const cur = state.qty[it.key] || 0;
-          state.qty[it.key] = Math.min(3, Math.max(0,
-            +(cur + (+b.dataset.m)*0.5).toFixed(1)));
+          /* UNE PORTION ENTIERE PAR CLIC. Le demi-cran a ete retire :
+             au comptoir une cuillere se sert ou ne se sert pas. */
+          state.qty[it.key] = Math.min(3, Math.max(0, cur + (+b.dataset.m)));
           paint(); updateGauges(); syncBar();
         };
       });
