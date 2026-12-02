@@ -25,6 +25,14 @@ body{
 }
 #app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--cream);
   display:flex;flex-direction:column;position:relative}
+/* Sous 660 px de haut, hors cadre, on cesse de comprimer : l'accueil defile.
+   Comprimer marchait sur un iPhone SE ; dans une fenetre de navigateur basse
+   ca sortait les boutons de l'ecran. */
+@media(max-height:659px){
+  body:not(.framed) #v-home{min-height:auto;justify-content:flex-start}
+  body:not(.framed) #v-home .shot{max-height:34vh;overflow:hidden}
+  body:not(.framed) #v-home .shot img{object-fit:cover;height:100%}
+}
 @media(min-width:520px){
   body{background:#E7E4DB}
   #app{box-shadow:0 20px 60px -24px rgba(27,26,23,.26)}
@@ -229,7 +237,10 @@ body.short #v-home .entries{margin-top:14px}
    hierarchie serait morte. */
 .btn.quiet{background:none;border:0;color:var(--ink);opacity:.64;padding:12px 18px}
 .btn.quiet .ar{opacity:.5}
-body.dark .btn.quiet{color:var(--paper)}
+body.dark .btn.quiet{background:none;color:var(--paper);opacity:.72}
+/* La troisieme porte est un lien, pas un bouton : sur fond encre elle doit
+   rester transparente. Sans ce 'background:none', 'body.dark .btn' gagnait
+   en specificite et peignait un bloc creme avec du texte creme dessus. */
 /* Tant que la page Deliveroo n'existe pas, le libelle le dit et le bouton
    ne part nulle part. Un lien mort coute plus cher qu'une absence. */
 .btn.soon .ar{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
@@ -1961,7 +1972,7 @@ function contentTop(el){
 function fitFrame(){
   const W = window.innerWidth, H = window.innerHeight;
   const souris = !window.matchMedia || window.matchMedia('(pointer:fine)').matches;
-  const on = souris && W >= 820 && H >= 700;
+  const on = souris && W >= 760 && H >= 660;
   /* 410 = 390 de telephone + 20 de coque ; 846 = 810 + 20 + la legende */
   const s = Math.min((W - 80) / 410, (H - 80) / 846, 1);
   document.body.classList.toggle('framed', on);
