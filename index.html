@@ -28,10 +28,15 @@ body{
 /* Sous 660 px de haut, hors cadre, on cesse de comprimer : l'accueil defile.
    Comprimer marchait sur un iPhone SE ; dans une fenetre de navigateur basse
    ca sortait les boutons de l'ecran. */
-@media(max-height:659px){
+@media(max-height:780px){
+  /* LE TROU ETAIT ENTRE 660 ET 780 PX DE HAUT. Au-dessous de 660 on comprimait,
+     au-dessus de 812 la mise en page tient — mais entre les deux l'accueil
+     depassait sans pouvoir defiler, et la troisieme porte tombait sous la ligne
+     de flottaison. C'est le bug du « bouton qu'on ne voit pas en bas ». */
   body:not(.framed) #v-home{min-height:auto;justify-content:flex-start}
-  body:not(.framed) #v-home .shot{max-height:34vh;overflow:hidden}
-  body:not(.framed) #v-home .shot img{object-fit:cover;height:100%}
+  body:not(.framed) #v-home .shot{max-height:30vh;overflow:hidden}
+  body:not(.framed) #v-home .shot img{object-fit:cover;height:100%;width:100%}
+  body:not(.framed).splash #app{min-height:100dvh;overflow-y:auto}
 }
 @media(min-width:520px){
   body{background:#E7E4DB}
