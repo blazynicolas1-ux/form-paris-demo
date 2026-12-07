@@ -3856,6 +3856,20 @@ function wireFlow(){
   };
 }
 
+/* UN LIEN DE DEMONSTRATION DOIT POUVOIR REPARTIR DE L'ACCUEIL. Le profil
+   est garde sur l'appareil : des le deuxieme passage, le lien ouvre
+   directement la carte et celui a qui on le montre ne voit ni le tunnel
+   ni les deux ecrans de resultat. « ?reset » efface le profil enregistre
+   et rend l'app a son premier passage — c'est le lien qu'on envoie pour
+   faire essayer, l'autre est celui d'un client qui revient. */
+/* « #reset » marche aussi, et c'est la forme sure : certains serveurs
+   de developpement redirigent /page.html vers /page et PERDENT la chaine
+   de requete au passage — mesure faite sur « serve », le ? disparait, le
+   # non, parce qu'il ne quitte jamais le navigateur. */
+if(/[?#&]reset(=|&|$)/.test(location.search + location.hash)){
+  try{ localStorage.removeItem('form.profile'); }catch(e){}
+}
+
 /* L'ordre compte : on restaure le profil AVANT de cabler les curseurs,
    sinon ils affichent les valeurs par defaut. */
 const returning = load();
