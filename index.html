@@ -421,8 +421,15 @@ body.short .flow .chip,body.short #sportList .chip{padding:8px 12px}
 .daygap{font-size:11px;color:var(--olive);letter-spacing:.04em;margin-top:11px}
 
 /* ---------- ecran RATIO ---------- */
-#v-ratio-out{background:var(--ink);color:var(--cream)}
-#v-ratio-out .eyebrow,#v-ratio-out .field-label{color:rgba(242,240,233,.5)}
+#v-ratio-out,#v-day-out{background:var(--ink);color:var(--cream)}
+#v-ratio-out .eyebrow,#v-ratio-out .field-label,
+#v-day-out .eyebrow{color:rgba(242,240,233,.5)}
+/* LA BARRE SUIVANT PASSE SUR FOND ENCRE. L'ecran des resultats
+   quotidiens est le premier ecran noir du tunnel qui ne soit PAS le
+   dernier : il porte donc la barre de progression, et celle-ci etait
+   restee creme — un bandeau clair en bas d'un ecran noir. */
+body.dark .flowbar{background:rgba(27,26,23,.95);
+  border-top-color:rgba(242,240,233,.16)}
 .kcal{font-size:46px;font-weight:200;letter-spacing:-.02em;margin:22px 0 4px}
 .kcal small{display:block;font-size:9px;letter-spacing:.24em;color:rgba(242,240,233,.5);
   margin-top:9px;line-height:1.7}
@@ -434,6 +441,43 @@ body.short .flow .chip,body.short #sportList .chip{padding:8px 12px}
 .rule{font-size:13px;letter-spacing:.04em;margin-top:30px;padding-top:22px;
   border-top:1px solid rgba(242,240,233,.18)}
 .wtext{font-size:12.5px;color:rgba(242,240,233,.66);margin-top:11px;line-height:1.6}
+
+/* ---------- LA CHAINE DU CALCUL ----------
+   LE MOTEUR CALCULAIT TOUT CELA DEPUIS LE DEBUT, L'ECRAN N'EN MONTRAIT
+   QUE LA DERNIERE MARCHE. Le client lisait « 810-875 kcal · 32 % de
+   votre journee » sans avoir jamais vu la journee en question : le
+   chiffre tombait du ciel et le « 32 % » renvoyait a un total invisible.
+   Les trois marches sont donc posees avant lui — metabolisme de base,
+   depense quotidienne, besoin ajuste a l'objectif — chacune avec
+   l'operation qui mene a la suivante, et le repas devient la quatrieme.
+   Rien n'est recalcule ici : energy() et computeRatio() sont inchanges,
+   on affiche leurs etapes intermediaires. Cout mesure : 171 px sur un
+   ecran qui defile deja. */
+.chaincap{display:block;margin-top:20px}
+.chain{margin-top:11px;border-top:1px solid rgba(242,240,233,.18)}
+/* Sans bandeau au-dessus (l'ecran du repas n'en a pas), la liste a
+   besoin de sa propre respiration sous l'eyebrow du profil. */
+#v-ratio-out .chain{margin-top:22px}
+.chain .cr{display:flex;align-items:baseline;gap:11px;padding:12px 0;
+  border-bottom:1px solid rgba(242,240,233,.1)}
+.chain .cn{flex:none;width:11px;font-size:9px;letter-spacing:.1em;
+  color:rgba(242,240,233,.34)}
+.chain .cl{flex:1;min-width:0}
+.chain .ct{font-size:12.5px;letter-spacing:.01em;line-height:1.3}
+.chain .co{font-size:10px;line-height:1.45;color:rgba(242,240,233,.42);
+  margin-top:4px;letter-spacing:.02em}
+.chain .cv{flex:none;font-size:19px;font-weight:200;white-space:nowrap}
+.chain .cv small{font-size:8px;letter-spacing:.16em;margin-left:5px;
+  color:rgba(242,240,233,.4)}
+/* LA TROISIEME MARCHE EST CELLE QU'ON RETIENT : c'est le besoin de la
+   journee, le seul chiffre de cette liste qu'un client repete. */
+.chain .cr.fin{border-bottom:none}
+.chain .cr.fin .cv{font-size:24px}
+.mealcap{display:block;margin-top:26px}
+/* LES DEUX JOURNEES REELLES, ANNONCEES SOUS LA MOYENNE. C'est la
+   question de l'ecran suivant, posee avant d'etre posee. */
+.split{font-size:12px;line-height:1.6;color:rgba(242,240,233,.6);margin-top:18px}
+.split b{font-weight:400;color:var(--cream)}
 
 /* ---------- bandeau RATIO sur le menu ---------- */
 .ratiobar{display:flex;align-items:center;gap:13px;padding:14px 0;
@@ -865,10 +909,27 @@ body.short .flow .chip,body.short #sportList .chip{padding:8px 12px}
       </div>
     </section>
 
-    <!-- RESULTAT RATIO -->
+    <!-- RESULTAT 1 : LA JOURNEE. Publiee des que l'objectif est connu,
+         avant qu'on demande le repas. Voir renderDayOut(). -->
+    <section class="view pad-b" id="v-day-out">
+      <div class="step">
+        <span class="eyebrow" id="dCtx"></span>
+        <span class="eyebrow chaincap" data-t="chain.h"></span>
+        <div class="chain" id="dChain"></div>
+        <p class="split" id="dSplit"></p>
+      </div>
+    </section>
+
+    <!-- RESULTAT 2 : LE REPAS -->
     <section class="view pad-b" id="v-ratio-out">
       <div class="step">
         <span class="eyebrow" id="rCtx"></span>
+        <!-- LE RAPPEL DU BESOIN DU JOUR. Les trois marches ont ete
+             publiees a l'ecran precedent, sur la moyenne de la semaine ;
+             ici on sait si le client s'entraine, et le besoin n'est plus
+             le meme. Une seule ligne, pas trois. -->
+        <div class="chain" id="rChain"></div>
+        <span class="eyebrow mealcap" data-t="chain.meal"></span>
         <div class="kcal" id="rKcal"></div>
         <div class="macros">
           <div class="mcell"><div class="mk">P</div><div class="mv" id="rP"></div>
@@ -992,8 +1053,8 @@ fr:{
  'home.order':'Manger sur place','home.deliver':'Se faire livrer',
  'home.soon':'Bient\u00f4t disponible','home.ratio':'Cr\u00e9er mon profil FORM',
  'stage.caption':'FORM · Paris 9e · Prototype interactif',
- 'goal.step':'\u00c9tape 3 sur 4','goal.h':'Votre objectif','goal.sport':'Votre discipline',
- 'body.step':'\u00c9tape 1 sur 4','body.h':'Vous','body.sex':'Sexe','body.f':'Femme','body.m':'Homme',
+ 'goal.step':'\u00c9tape 2 sur 3','goal.h':'Votre objectif','goal.sport':'Votre discipline',
+ 'body.step':'\u00c9tape 1 sur 3','body.h':'Vous','body.sex':'Sexe','body.f':'Femme','body.m':'Homme',
  'body.age':'\u00c2ge','body.height':'Taille','body.weight':'Poids',
  'body.act':'Activit\u00e9 hors entra\u00eenement','body.a1':'Assis','body.a2':'L\u00e9g\u00e8re',
  'body.a3':'Mod\u00e9r\u00e9e','body.a4':'\u00c9lev\u00e9e',
@@ -1001,7 +1062,7 @@ fr:{
  'body.days':'R\u00e9parti sur',
  'load.none':'Aucun entra\u00eenement d\u00e9clar\u00e9. Votre besoin ne d\u00e9pend alors que de votre m\u00e9tabolisme et de votre activit\u00e9 quotidienne \u2014 et vos deux types de journ\u00e9e sont identiques.',
  'load.d':'Soit {dur} par s\u00e9ance, environ {kcal} kcal d\u00e9pens\u00e9es en plus le jour o\u00f9 vous vous entra\u00eenez, et {week} kcal sur la semaine.',
- 'ctx.step':'\u00c9tape 2 sur 4','ctx.h':'Aujourd\u2019hui','ctx.day':'Type de journ\u00e9e',
+ 'ctx.step':'\u00c9tape 3 sur 3','ctx.h':'Aujourd\u2019hui','ctx.day':'Type de journ\u00e9e',
  'ctx.training':'Entra\u00eenement','ctx.rest':'Repos','ctx.meal':'Ce repas',
  'day.gap':'\u00c9cart entre les deux : {gap} kcal \u2014 exactement le co\u00fbt de votre s\u00e9ance.',
  'day.sci':'<b>Non, on ne consomme pas autant.</b> Mais la diff\u00e9rence n\u2019est pas un pourcentage : le m\u00e9tabolisme de base ne change pas d\u2019un jour \u00e0 l\u2019autre, c\u2019est le m\u00eame corps. Ce qui change, c\u2019est le co\u00fbt de la s\u00e9ance, plus un reliquat de quelques dizaines de kcal dans les heures qui suivent. <b>En revanche les prot\u00e9ines ne baissent pas</b> : la synth\u00e8se prot\u00e9ique reste \u00e9lev\u00e9e 24 \u00e0 48 h apr\u00e8s l\u2019effort, et la reconstruction se fait justement les jours de repos. Ce sont les glucides qui suivent la charge \u2014 on mange pour le travail \u00e0 faire.',
@@ -1009,6 +1070,22 @@ fr:{
  'u.yrs':'ANS','u.cm':'CM','u.kg':'KG','u.week':'\u00d7 / SEMAINE','u.grams':'GRAMMES',
  'u.hweek':'H / SEMAINE','u.dweek':'JOURS / SEMAINE',
  'u.kcalmeal':'KCAL · CE REPAS','u.ofday':'DE VOTRE JOURN\u00c9E',
+ 'u.kcalday':'KCAL / JOUR',
+ 'chain.h':'Votre journ\u00e9e, marche par marche',
+ 'chain.bmr':'M\u00e9tabolisme de base',
+ 'chain.bmr.op':'Mifflin-St Jeor · {w} kg, {h} cm, {age} ans, {sex}',
+ 'chain.tdee':'D\u00e9pense quotidienne estim\u00e9e',
+ 'chain.tdee.avg':'× {act} activit\u00e9 courante ({lab}), + {sess} kcal d\u2019entra\u00eenement par jour en moyenne',
+ 'chain.tdee.none':'× {act} activit\u00e9 courante ({lab}), aucun entra\u00eenement d\u00e9clar\u00e9',
+ 'chain.split':'Selon le jour : {tr} kcal avec s\u00e9ance, {rs} kcal sans. C\u2019est la question suivante.',
+ 'chain.split.none':'Sans entra\u00eenement d\u00e9clar\u00e9, toutes vos journ\u00e9es sont identiques.',
+ 'chain.day.train':'jour d\u2019entra\u00eenement, s\u00e9ance de {sess} kcal comprise',
+ 'chain.day.rest':'jour de repos, sans s\u00e9ance',
+ 'chain.day.none':'aucun entra\u00eenement d\u00e9clar\u00e9 : vos deux journ\u00e9es sont identiques',
+ 'chain.need':'Besoin final, ajust\u00e9 \u00e0 votre objectif',
+ 'chain.need.op':'× {coef} · {goal}',
+ 'chain.need.op0':'× 1 · {goal}',
+ 'chain.meal':'Ce repas',
  'ratio.next':'Voir la carte','ratio.day.training':'JOUR D\u2019ENTRA\u00ceNEMENT','ratio.day.rest':'JOUR DE REPOS',
  'menu.ratio.on':'Votre FORM pour ce repas','menu.ratio.off':'Aucune FORM d\u00e9finie',
  'menu.ratio.offv':'Composez \u00e0 l\u2019aveugle, ou laissez-nous calculer vos fourchettes.',
@@ -1057,8 +1134,8 @@ en:{
  'home.order':'Eat in','home.deliver':'Get it delivered',
  'home.soon':'Coming soon','home.ratio':'Create my FORM profile',
  'stage.caption':'FORM · Paris 9e · Interactive prototype',
- 'goal.step':'Step 3 of 4','goal.h':'Your goal','goal.sport':'Your discipline',
- 'body.step':'Step 1 of 4','body.h':'You','body.sex':'Sex','body.f':'Female','body.m':'Male',
+ 'goal.step':'Step 2 of 3','goal.h':'Your goal','goal.sport':'Your discipline',
+ 'body.step':'Step 1 of 3','body.h':'You','body.sex':'Sex','body.f':'Female','body.m':'Male',
  'body.age':'Age','body.height':'Height','body.weight':'Weight',
  'body.act':'Activity outside training','body.a1':'Seated','body.a2':'Light',
  'body.a3':'Moderate','body.a4':'High',
@@ -1066,7 +1143,7 @@ en:{
  'body.days':'Spread over',
  'load.none':'No training declared. Your needs then come only from your metabolism and your daily activity \u2014 and your two kinds of day are identical.',
  'load.d':'That is {dur} per session, roughly {kcal} kcal extra on a day you train, and {week} kcal across the week.',
- 'ctx.step':'Step 2 of 4','ctx.h':'Today','ctx.day':'Type of day',
+ 'ctx.step':'Step 3 of 3','ctx.h':'Today','ctx.day':'Type of day',
  'ctx.training':'Training','ctx.rest':'Rest','ctx.meal':'This meal',
  'day.gap':'Gap between the two: {gap} kcal \u2014 exactly what your session costs.',
  'day.sci':'<b>No, you do not burn as much.</b> But the difference is not a percentage: your basal metabolism does not change from one day to the next \u2014 same body. What changes is the cost of the session, plus a few dozen kcal in the hours that follow. <b>Protein, however, does not drop</b>: muscle protein synthesis stays elevated for 24 to 48 h after training, and rebuilding happens precisely on rest days. Carbohydrate is what follows the training load \u2014 fuel for the work required.',
@@ -1074,6 +1151,22 @@ en:{
  'u.yrs':'YRS','u.cm':'CM','u.kg':'KG','u.week':'\u00d7 / WEEK','u.grams':'GRAMS',
  'u.hweek':'H / WEEK','u.dweek':'DAYS / WEEK',
  'u.kcalmeal':'KCAL · THIS MEAL','u.ofday':'OF YOUR DAY',
+ 'u.kcalday':'KCAL / DAY',
+ 'chain.h':'Your day, step by step',
+ 'chain.bmr':'Basal metabolic rate',
+ 'chain.bmr.op':'Mifflin-St Jeor · {w} kg, {h} cm, {age} yrs, {sex}',
+ 'chain.tdee':'Estimated daily expenditure',
+ 'chain.tdee.avg':'× {act} everyday activity ({lab}), + {sess} kcal of training per day on average',
+ 'chain.tdee.none':'× {act} everyday activity ({lab}), no training declared',
+ 'chain.split':'By day: {tr} kcal with a session, {rs} kcal without. That is the next question.',
+ 'chain.split.none':'With no training declared, every one of your days is the same.',
+ 'chain.day.train':'training day, {sess} kcal session included',
+ 'chain.day.rest':'rest day, no session',
+ 'chain.day.none':'no training declared: both of your days are the same',
+ 'chain.need':'Final need, adjusted to your goal',
+ 'chain.need.op':'× {coef} · {goal}',
+ 'chain.need.op0':'× 1 · {goal}',
+ 'chain.meal':'This meal',
  'ratio.next':'See the menu','ratio.day.training':'TRAINING DAY','ratio.day.rest':'REST DAY',
  'menu.ratio.on':'Your FORM for this meal','menu.ratio.off':'No FORM set',
  'menu.ratio.offv':'Order blind, or let us work out your ranges.',
@@ -2025,7 +2118,12 @@ APP.addEventListener('scroll', ()=>{ if(view === 'v-menu') spyJump(); }, {passiv
 /* ---------------------------------------------------------------------
    9. ROUTEUR
    ------------------------------------------------------------------ */
-const FLOW = ['v-body','v-ctx','v-goal','v-ratio-out'];
+/* L'ORDRE DU TUNNEL. Il a change le 7 decembre : voir le commentaire du
+   chapitre 13. On demande le corps, puis l'objectif, on PUBLIE la
+   journee, puis on demande le jour et le repas, et on publie le repas.
+   Tout le tunnel est pilote par ce tableau — la barre Suivant, la barre
+   de progression et le retour en arriere le lisent. */
+const FLOW = ['v-body','v-goal','v-day-out','v-ctx','v-ratio-out'];
 let view = 'v-home';
 const HISTORY = [];
 
@@ -2044,7 +2142,8 @@ function show(v, push){
      le noir ne veut plus rien dire. La classe remplace les styles en
      ligne d'avant : elle teint aussi la coque et la barre d'etat du
      telephone, ce qu'un style sur #app ne pouvait pas faire. */
-  document.body.classList.toggle('dark', v === 'v-ratio-out' || v === 'v-home');
+  document.body.classList.toggle('dark',
+    v === 'v-ratio-out' || v === 'v-day-out' || v === 'v-home');
   document.body.classList.toggle('splash', v === 'v-home');
 
   const step = FLOW.indexOf(v);
@@ -2069,6 +2168,7 @@ function show(v, push){
   }
   if(v==='v-build') renderBuild();
   if(v==='v-order') renderOrder();
+  if(v==='v-day-out') renderDayOut();
   if(v==='v-ratio-out') renderRatio();
   syncBar();
   SC.to({top:0});
@@ -2183,6 +2283,7 @@ function applyLang(){
   if(view==='v-menu')  renderMenu();
   if(view==='v-build') renderBuild();
   if(view==='v-order') renderOrder();
+  if(view==='v-day-out') renderDayOut();
   if(view==='v-ratio-out') renderRatio();
   syncBar();
   save();
@@ -2326,18 +2427,119 @@ function syncCtx(){
 }
 
 /* ---------------------------------------------------------------------
-   13. ECRAN RATIO
+   13. LES DEUX ECRANS DE RESULTAT : LA JOURNEE, PUIS LE REPAS
    ------------------------------------------------------------------ */
+/* L'ORDRE EST CELUI D'UNE DEMONSTRATION, PAS CELUI DU CALCUL.
+   Jusqu'au 7 decembre on demandait le repas et le type de journee AVANT
+   l'objectif, et on ne publiait qu'un seul ecran, tout a la fin : le
+   client choisissait son dejeuner sans avoir jamais vu sa journee, et le
+   « 32 % de votre journee » renvoyait a un total invisible. Desormais :
+     1. le corps et la charge d'entrainement   (v-body)
+     2. l'objectif et la discipline            (v-goal)
+        -> ON PUBLIE LA JOURNEE                (v-day-out)
+     3. le jour et le repas                    (v-ctx)
+        -> ON PUBLIE LE REPAS                  (v-ratio-out)
+   CE QUE CET ORDRE COUTE, ET IL FAUT LE SAVOIR : au moment ou l'on
+   publie la journee, on ne sait pas encore si le client s'entraine
+   aujourd'hui. La deuxieme marche porte donc la MOYENNE de la semaine
+   — l'entrainement etale sur sept jours — et la ligne qui la suit
+   annonce les deux journees reelles, qui sont exactement la question de
+   l'ecran d'apres. L'ecran du repas, lui, connait le jour : il rappelle
+   le besoin ajuste a CE jour, qui n'est pas la moyenne. Les deux
+   chiffres different, c'est normal, et c'est meme ce que l'app a
+   toujours voulu enseigner.
+   ATTENTION, LE REPAS N'EST PAS LA JOURNEE FOIS LA PART DU MOMENT. La
+   part donne l'energie, mais le moment inflechit ensuite chaque macro
+   (un petit-dejeuner recule le gras, un avant-effort pousse les
+   glucides), et les planchers de gras et de glucides peuvent mordre.
+   D'ou le pourcentage REEL affiche sous le repas, calcule a partir du
+   resultat et non le c.share annonce. Les deux coincident sur REPAS
+   ORDINAIRE, qui n'inflechit rien. */
+const ACT_KEY = {1.2:'body.a1', 1.3:'body.a2', 1.4:'body.a3', 1.5:'body.a4'};
+function nfmt(v, d){
+  const s = d ? v.toFixed(d) : String(Math.round(v));
+  return LANG==='fr' ? s.replace('.', ',') : s;
+}
+function kint(v){
+  return Math.round(v).toLocaleString(LANG==='fr' ? 'fr-FR' : 'en-US');
+}
+function kcalDay(v){ return `${kint(v)}<small>${t('u.kcalday')}</small>`; }
+/* Une marche. Le numero est facultatif : le rappel de l'ecran du repas
+   est une ligne seule, elle ne se numerote pas. */
+function chainRow(n, key, op, v, fin){
+  return `<div class="cr${fin?' fin':''}">
+      ${n ? `<div class="cn">${n}</div>` : ''}
+      <div class="cl"><div class="ct">${t(key)}</div><div class="co">${op}</div></div>
+      <div class="cv">${kcalDay(v)}</div></div>`;
+}
+function opBmrTxt(){
+  return t('chain.bmr.op').replace('{w}', state.weight)
+    .replace('{h}', state.height).replace('{age}', state.age)
+    .replace('{sex}', t(state.sex==='m' ? 'body.m' : 'body.f').toLowerCase());
+}
+/* L'operation de la troisieme marche, ET l'ecart en kcal qu'elle coute
+   ou qu'elle donne : un coefficient seul ne dit rien a personne. */
+function opNeedTxt(g, base, need){
+  const goalLab = (g[LANG] || g.fr).toLowerCase();
+  const delta = Math.round(need - base);
+  let out = g.kcal === 1
+    ? t('chain.need.op0').replace('{goal}', goalLab)
+    : t('chain.need.op').replace('{coef}', nfmt(g.kcal, 2)).replace('{goal}', goalLab);
+  if(delta !== 0) out += `, ${delta > 0 ? '+' : '\u2212'}${Math.abs(delta)} kcal`;
+  return out;
+}
+
+/* PREMIER ECRAN DE RESULTAT : LA JOURNEE. */
+function renderDayOut(){
+  const box = document.getElementById('dChain');
+  if(!box) return;
+  const e = energy();
+  const g = GOALS.find(x=>x.id===state.goal) || GOALS[0];
+  const need = e.avg * g.kcal;
+  const actLab = t(ACT_KEY[state.act] || 'body.a2').toLowerCase();
+  const opDay = (e.week > 0 ? t('chain.tdee.avg') : t('chain.tdee.none'))
+    .replace('{act}', nfmt(state.act, 1)).replace('{lab}', actLab)
+    .replace('{sess}', Math.round(e.week / 7));
+  document.getElementById('dCtx').textContent = `${state.sport} \u00b7 ${state.goal}`;
+  box.innerHTML = chainRow(1, 'chain.bmr',  opBmrTxt(), e.bmr)
+                + chainRow(2, 'chain.tdee', opDay, e.avg)
+                + chainRow(3, 'chain.need', opNeedTxt(g, e.avg, need), need, true);
+  const tr = e.training * g.kcal, rs = e.rest * g.kcal;
+  document.getElementById('dSplit').innerHTML = Math.round(tr) === Math.round(rs)
+    ? t('chain.split.none')
+    : t('chain.split').replace('{tr}', `<b>${kint(tr)}</b>`)
+                      .replace('{rs}', `<b>${kint(rs)}</b>`);
+}
+
+/* SECOND ECRAN DE RESULTAT : LE REPAS. */
 function renderRatio(){
   const tg = computeRatio();
   state.hasRatio = true; save();
   const c = CONTEXTS[state.ctx];
   const ctxName = LANG==='fr' ? c.frn : state.ctx;
+  const e = energy();
+  const g = GOALS.find(x=>x.id===state.goal) || GOALS[0];
+  const training = state.day === 'training';
+  const need = (training ? e.training : e.rest) * g.kcal;
+  /* TROIS CAS ET NON DEUX. Un client qui n'a declare aucune heure peut
+     tout de meme cocher « entrainement » a l'ecran precedent : lui
+     repondre « jour de repos » contredit l'entete juste au-dessus. */
+  const opDay = (!training          ? t('chain.day.rest')
+               : e.session > 0      ? t('chain.day.train')
+                                    : t('chain.day.none'))
+    .replace('{sess}', Math.round(e.session));
+  document.getElementById('rChain').innerHTML =
+    chainRow('', 'chain.need', opDay, need, true);
   document.getElementById('rCtx').textContent =
-    `${state.sport} · ${state.goal} · ${t('ratio.day.'+state.day)}`;
+    `${state.sport} \u00b7 ${state.goal} \u00b7 ${t('ratio.day.'+state.day)}`;
+  /* LE POURCENTAGE EST MESURE, PAS ANNONCE : voir le commentaire du
+     chapitre. On divise le milieu de la fourchette par le besoin du
+     jour — le client peut refaire l'operation de tete. */
+  const mid  = (tg.kcal[0] + tg.kcal[1]) / 2;
+  const part = need > 0 ? Math.round(mid / need * 100) : Math.round(c.share*100);
   document.getElementById('rKcal').innerHTML =
-    `${tg.kcal[0]}\u2013${tg.kcal[1]}<small>KCAL · ${ctxName} · ` +
-    `${Math.round(c.share*100)}% ${t('u.ofday')}</small>`;
+    `${tg.kcal[0]}\u2013${tg.kcal[1]}<small>KCAL \u00b7 ${ctxName} \u00b7 ` +
+    `${part}% ${t('u.ofday')}</small>`;
   document.getElementById('rP').textContent = `${tg.p[0]}\u2013${tg.p[1]}`;
   document.getElementById('rC').textContent = `${tg.c[0]}\u2013${tg.c[1]}`;
   document.getElementById('rF').textContent = `${tg.f[0]}\u2013${tg.f[1]}`;
