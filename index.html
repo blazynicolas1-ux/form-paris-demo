@@ -2179,8 +2179,15 @@ function goBack(){
      temps au lieu de sortir de la carte d'un coup. */
   if(view==='v-menu' && state.menuStep==='extras'){ setMenuStep('plat'); return; }
   if(view==='v-build' && state.editing){ state.editing=null; }
+  /* LA CARTE ETAIT UN CUL-DE-SAC POUR QUI REVIENT. Un client dont le
+     profil est enregistre tombe directement sur la carte, HISTORY vide :
+     la fleche de retour le renvoyait alors... sur la carte. L'accueil
+     devenait inatteignable, et avec lui le tunnel de profilage et les
+     deux ecrans de resultat — on ne pouvait plus les montrer a personne
+     sans vider le navigateur. Depuis la carte, et seulement quand il n'y
+     a rien derriere, la fleche rend l'accueil. */
   const prev = HISTORY.pop();
-  show(prev || 'v-menu', false);
+  show(prev || (view === 'v-menu' ? 'v-home' : 'v-menu'), false);
 }
 document.getElementById('back').onclick = goBack;
 
